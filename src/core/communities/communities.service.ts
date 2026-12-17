@@ -1,47 +1,132 @@
 
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { randomUUID } from 'crypto';
-import { Community } from './community.type';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+  BadRequestException,
+} from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, Types } from 'mongoose';
+import {
+  Community,
+  CommunityDocument,
+} from './schemas/community.schema';
+import {
+  Membership,
+  MembershipDocument,
+} from './schemas/membership.schema';
+import { CreateCommunityDto } from './dto/create-community.dto';
+import { AddMemberDto } from './dto/add-member.dto';
 
 @Injectable()
 export class CommunitiesService {
-  private communities: Community[] = [];
+  constructor(
+    @InjectModel(Community.name)
+    private readonly communityModel: Model<CommunityDocument>,
 
-  findAll(search?: string): Community[] {
-    if (!search) {
-      return this.communities;
+    @InjectModel(Membership.name)
+    private readonly membershipModel: Model<MembershipDocument>,
+  ) {}
+
+  async create(dto: CreateCommunityDto) {
+    if (!Types.ObjectId.isValid(dto.userId)) {
+      throw new BadRequestException('Invalid user ID');
     }
 
-    return this.communities.filter((community) =>
-      community.name.toLowerCase().includes(search.toLowerCase()),
-    );
+    const userExists = await this.membershipModel.db
+      .model('User')
+      .exists({ _id: dto.userId });
+
+    if (!userExists) {
+      throw new NotFoundException('Creator user not found');
+    }
+
+    const slug = dto.name
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+
+    try {
+      const community = await this.communityModel.create({
+        name: dto.name,
+        description: dto.description,
+        type: dto.type,
+        slug,
+      });
+
+      await this.membershipModel.create({
+        userId: new Types.ObjectId(dto.userId),
+        communityId: community._id,
+        role: 'admin',
+      });
+
+      return community;
+    } catch (error) {
+      if (error?.code === 11000) {
+        throw new ConflictException('Community slug already exists');
+      }
+      throw error;
+    }
   }
 
-  findOne(id: string): Community {
-    const community = this.communities.find(
-      (community) => community.id === id,
-    );
+  async findAll(search?: string) {
+    const filter = search
+      ? { $text: { $search: search } }
+      : {};
+
+    return this.communityModel.find(filter).exec();
+  }
+
+  async findOne(id: string) {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Invalid community ID');
+    }
+
+    const community = await this.communityModel.findById(id).exec();
 
     if (!community) {
-      throw new NotFoundException(
-        `Community with ID ${id} not found`,
-      );
+      throw new NotFoundException('Community not found');
     }
 
     return community;
   }
 
-  create(data: Omit<Community, 'id' | 'createdAt'>): Community {
-    const community: Community = {
-      id: randomUUID(),
-      name: data.name,
-      description: data.description,
-      type: data.type,
-      createdAt: new Date(),
-    };
+  async addMember(communityId: string, dto: AddMemberDto) {
+    if (!Types.ObjectId.isValid(communityId)) {
+      throw new BadRequestException('Invalid community ID');
+    }
 
-    this.communities.push(community);
+    if (!Types.ObjectId.isValid(dto.userId)) {
+      throw new BadRequestException('Invalid user ID');
+    }
 
-    return community;
+    const community = await this.communityModel.findById(communityId);
+
+    if (!community) {
+      throw new NotFoundException('Community not found');
+    }
+
+    const userExists = await this.membershipModel.db
+      .model('User')
+      .exists({ _id: dto.userId });
+
+    if (!userExists) {
+      throw new NotFoundException('User not found');
+    }
+
+    try {
+      return await this.membershipModel.create({
+        userId: new Types.ObjectId(dto.userId),
+        communityId: community._id,
+        role: 'member',
+      });
+    } catch (error) {
+      if (error?.code === 11000) {
+        throw new ConflictException('User is already a member');
+      }
+      throw error;
+    }
   }
 }
+
