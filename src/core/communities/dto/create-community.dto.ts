@@ -1,5 +1,5 @@
 
-import { IsMongoId, IsNotEmpty, IsString } from 'class-validator';
+import { IsNotEmpty, IsString } from 'class-validator';
 
 export class CreateCommunityDto {
   @IsString()
@@ -13,7 +13,4 @@ export class CreateCommunityDto {
   @IsString()
   @IsNotEmpty()
   type: string;
-
-  @IsMongoId()
-  userId: string;
 }

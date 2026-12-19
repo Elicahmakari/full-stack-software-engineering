@@ -1,10 +1,21 @@
 
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
+
 import { CommunitiesController } from './communities.controller';
 import { CommunitiesService } from './communities.service';
-import { Community, CommunitySchema } from './schemas/community.schema';
-import { Membership, MembershipSchema } from './schemas/membership.schema';
+
+import {
+  Community,
+  CommunitySchema,
+} from './schemas/community.schema';
+
+import {
+  Membership,
+  MembershipSchema,
+} from './schemas/membership.schema';
+
+import { CommunityRolesGuard } from '../../common/guards/community-roles.guard';
 
 @Module({
   imports: [
@@ -14,7 +25,9 @@ import { Membership, MembershipSchema } from './schemas/membership.schema';
     ]),
   ],
   controllers: [CommunitiesController],
-  providers: [CommunitiesService],
+  providers: [
+    CommunitiesService,
+    CommunityRolesGuard,
+  ],
 })
 export class CommunitiesModule {}
-

@@ -31,11 +31,20 @@ export class User {
   })
   email: string;
 
+  @Prop({ required: true, select: false })
+  passwordHash: string;
+
+  @Prop({ select: false })
+  refreshTokenHash?: string;
+
   @Prop({ type: ProfileSchema, default: () => ({}) })
   profile: Profile;
 
   @Prop({ type: [String], default: [] })
   skills: string[];
+
+  @Prop({ default: 'member' })
+  role: string;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

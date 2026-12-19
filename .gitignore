@@ -2,3 +2,9 @@ node_modules/
 dist/
 .env
 *.log
+cookies.txt
+login-response.json
+member-login.json
+community-response.json
+refresh-after-logout.json
+refresh-response.json

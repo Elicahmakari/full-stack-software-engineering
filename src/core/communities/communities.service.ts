@@ -7,16 +7,20 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
+
 import {
   Community,
   CommunityDocument,
 } from './schemas/community.schema';
+
 import {
   Membership,
   MembershipDocument,
 } from './schemas/membership.schema';
+
 import { CreateCommunityDto } from './dto/create-community.dto';
 import { AddMemberDto } from './dto/add-member.dto';
+import { UpdateCommunityDto } from './dto/update-community.dto';
 
 @Injectable()
 export class CommunitiesService {
@@ -28,14 +32,14 @@ export class CommunitiesService {
     private readonly membershipModel: Model<MembershipDocument>,
   ) {}
 
-  async create(dto: CreateCommunityDto) {
-    if (!Types.ObjectId.isValid(dto.userId)) {
+  async create(dto: CreateCommunityDto, userId: string) {
+    if (!Types.ObjectId.isValid(userId)) {
       throw new BadRequestException('Invalid user ID');
     }
 
     const userExists = await this.membershipModel.db
       .model('User')
-      .exists({ _id: dto.userId });
+      .exists({ _id: userId });
 
     if (!userExists) {
       throw new NotFoundException('Creator user not found');
@@ -56,7 +60,7 @@ export class CommunitiesService {
       });
 
       await this.membershipModel.create({
-        userId: new Types.ObjectId(dto.userId),
+        userId: new Types.ObjectId(userId),
         communityId: community._id,
         role: 'admin',
       });
@@ -90,6 +94,42 @@ export class CommunitiesService {
     }
 
     return community;
+  }
+
+  async update(id: string, dto: UpdateCommunityDto) {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Invalid community ID');
+    }
+
+    const updates: Partial<Community> = { ...dto };
+
+    if (dto.name) {
+      updates.slug = dto.name
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+    }
+
+    try {
+      const community = await this.communityModel
+        .findByIdAndUpdate(id, updates, {
+          new: true,
+          runValidators: true,
+        })
+        .exec();
+
+      if (!community) {
+        throw new NotFoundException('Community not found');
+      }
+
+      return community;
+    } catch (error) {
+      if (error?.code === 11000) {
+        throw new ConflictException('Community slug already exists');
+      }
+      throw error;
+    }
   }
 
   async addMember(communityId: string, dto: AddMemberDto) {
@@ -129,4 +169,3 @@ export class CommunitiesService {
     }
   }
 }
-
