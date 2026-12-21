@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import type { Community } from "../components/CommunityCard";
+import JoinButton from "../components/JoinButton";
 
 function CommunityPage() {
   const { id } = useParams<{ id: string }>();
@@ -11,9 +12,16 @@ function CommunityPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchCommunity = async () => {
+      setLoading(true);
+      setError("");
+
       try {
-        const response = await fetch(`/api/communities/${id}`);
+        const response = await fetch(`/api/communities/${id}`, {
+          signal: controller.signal,
+        });
 
         if (response.status === 404) {
           throw new Error("Community not found.");
@@ -26,17 +34,27 @@ function CommunityPage() {
         const data = await response.json();
         setCommunity(data);
       } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") {
+          return;
+        }
+
         setError(
           err instanceof Error
             ? err.message
             : "Something went wrong.",
         );
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
-    fetchCommunity();
+    if (id) {
+      void fetchCommunity();
+    }
+
+    return () => controller.abort();
   }, [id]);
 
   if (loading) {
@@ -56,9 +74,12 @@ function CommunityPage() {
     <section className="community-detail">
       <h1>{community.name}</h1>
       <p>{community.description}</p>
+
       <p>
         <strong>Community type:</strong> {community.type}
       </p>
+
+      {id && <JoinButton communityId={id} />}
 
       <Link to="/communities">Back to Communities</Link>
     </section>

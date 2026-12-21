@@ -1,28 +1,32 @@
 
 import { useEffect, useState } from "react";
-import type { FormEvent } from "react";
 import CommunityCard from "../components/CommunityCard";
 import type { Community } from "../components/CommunityCard";
+import useDebounce from "../hooks/useDebounce";
 
 function CommunitiesPage() {
   const [communities, setCommunities] = useState<Community[]>([]);
   const [searchInput, setSearchInput] = useState("");
-  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(searchInput, 400);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
 
-    const fetchCommunities = async () => {
+    async function fetchCommunities() {
       setLoading(true);
       setError("");
 
       try {
-        const response = await fetch(
-          `/api/communities?search=${encodeURIComponent(search)}`,
-          { signal: controller.signal },
-        );
+        const query = debouncedSearch.trim();
+        const url = query
+          ? `/api/communities?search=${encodeURIComponent(query)}`
+          : "/api/communities";
+
+        const response = await fetch(url, {
+          signal: controller.signal,
+        });
 
         if (!response.ok) {
           throw new Error("Failed to load communities.");
@@ -39,29 +43,25 @@ function CommunitiesPage() {
           setLoading(false);
         }
       }
-    };
+    }
 
-    fetchCommunities();
+    void fetchCommunities();
 
     return () => controller.abort();
-  }, [search]);
-
-  const handleSearch = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setSearch(searchInput.trim());
-  };
+  }, [debouncedSearch]);
 
   return (
     <section className="communities-page">
       <h1>Discover Communities</h1>
       <p>Find and connect with communities that interest you.</p>
 
-      <form onSubmit={handleSearch} className="search-form">
+      <form className="search-form" onSubmit={(event) => event.preventDefault()}>
         <input
           type="text"
           placeholder="Search communities..."
           value={searchInput}
           onChange={(event) => setSearchInput(event.target.value)}
+          aria-label="Search communities"
         />
         <button type="submit">Search</button>
       </form>
@@ -74,7 +74,7 @@ function CommunitiesPage() {
         <p>No communities found.</p>
       )}
 
-      {!loading && !error && (
+      {!loading && !error && communities.length > 0 && (
         <div className="communities-grid">
           {communities.map((community) => (
             <CommunityCard

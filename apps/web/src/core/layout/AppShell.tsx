@@ -1,8 +1,17 @@
 
-import { Link, Outlet } from "react-router-dom";
+import { Link, Outlet, useNavigate } from "react-router-dom";
 import { enabledModules } from "../modules";
+import { useAuth } from "../auth/AuthContext";
 
 function AppShell() {
+  const { user, loading, logout } = useAuth();
+  const navigate = useNavigate();
+
+  async function handleLogout() {
+    await logout();
+    navigate("/login", { replace: true });
+  }
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -19,7 +28,29 @@ function AppShell() {
               {module.name}
             </Link>
           ))}
+
+          {!loading && user && (
+            <Link to="/profile">My Profile</Link>
+          )}
         </nav>
+
+        <div className="auth-navigation">
+          {loading ? (
+            <span>Checking session...</span>
+          ) : user ? (
+            <>
+              <span>Welcome, {user.name}</span>
+              <button type="button" onClick={handleLogout}>
+                Sign out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login">Sign in</Link>
+              <Link to="/register">Register</Link>
+            </>
+          )}
+        </div>
       </header>
 
       <main className="main-content">
@@ -27,7 +58,7 @@ function AppShell() {
       </main>
 
       <footer className="app-footer">
-        <p>Community Platform © 2026</p>
+        <p>Community Platform &copy; 2026</p>
       </footer>
     </div>
   );
