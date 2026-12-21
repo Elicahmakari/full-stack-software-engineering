@@ -1,0 +1,169 @@
+
+#root {
+  min-height: 100vh;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  background: #172554;
+  color: white;
+  padding: 22px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 25px;
+}
+
+.brand p {
+  margin: 5px 0 0;
+  color: #bfdbfe;
+}
+
+.main-navigation {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.main-navigation a {
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.main-navigation a:hover {
+  color: #93c5fd;
+}
+
+.main-content {
+  width: min(1100px, 90%);
+  margin: 45px auto;
+  flex: 1;
+}
+
+.communities-page h1 {
+  color: #172554;
+  font-size: 32px;
+}
+
+.communities-page > p {
+  color: #64748b;
+}
+
+.search-form {
+  display: flex;
+  gap: 12px;
+  margin: 28px 0;
+}
+
+.search-form input {
+  flex: 1;
+  padding: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.search-form button {
+  padding: 14px 24px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.search-form button:hover {
+  background: #1d4ed8;
+}
+
+.communities-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 22px;
+}
+
+.community-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.community-card h2 {
+  color: #1e3a8a;
+  margin-top: 0;
+}
+
+.community-card p {
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.community-type {
+  display: inline-block;
+  background: #dbeafe;
+  color: #1e40af;
+  padding: 6px 12px;
+  border-radius: 20px;
+  margin: 10px 0 18px;
+  font-size: 13px;
+}
+
+.community-card a,
+.community-detail a,
+.not-found-page a {
+  display: inline-block;
+  color: #2563eb;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.community-card a:hover,
+.community-detail a:hover,
+.not-found-page a:hover {
+  text-decoration: underline;
+}
+
+.community-detail,
+.not-found-page {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+}
+
+.app-footer {
+  background: #172554;
+  color: #cbd5e1;
+  text-align: center;
+  padding: 18px;
+}
+
+@media (max-width: 600px) {
+  .app-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .search-form {
+    flex-direction: column;
+  }
+
+  .search-form button {
+    width: 100%;
+  }
+}
