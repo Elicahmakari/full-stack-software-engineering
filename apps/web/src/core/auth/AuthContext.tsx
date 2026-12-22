@@ -8,6 +8,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { setApiAccessToken } from "../api";
+
 export interface AuthUser {
   id: string;
   name: string;
@@ -45,6 +47,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Keep apiFetch synchronized with the current access token.
+  useEffect(() => {
+    setApiAccessToken(accessToken);
+  }, [accessToken]);
+
   const restoreSession = useCallback(async () => {
     try {
       const response = await fetch(`${API_URL}/auth/refresh`, {
@@ -59,6 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       const data: AuthResponse = await response.json();
+
       setAccessToken(data.accessToken);
       setUser(data.user);
     } catch {
@@ -76,7 +84,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (email: string, password: string) => {
     const response = await fetch(`${API_URL}/auth/login`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+      },
       credentials: "include",
       body: JSON.stringify({ email, password }),
     });
@@ -98,7 +108,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   ) => {
     const response = await fetch(`${API_URL}/auth/register`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+      },
       body: JSON.stringify({ name, email, password }),
     });
 
@@ -125,6 +137,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setUser(null);
       setAccessToken(null);
+      setApiAccessToken(null);
     }
   };
 

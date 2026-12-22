@@ -7,6 +7,7 @@ import NotFoundPage from "./core/pages/NotFoundPage";
 import LoginPage from "./core/pages/LoginPage";
 import RegisterPage from "./core/pages/RegisterPage";
 import ProfilePage from "./core/pages/ProfilePage";
+import NotificationsPage from "./core/pages/NotificationsPage";
 import RequireAuth from "./core/auth/RequireAuth";
 
 function App() {
@@ -23,6 +24,7 @@ function App() {
 
         <Route element={<RequireAuth />}>
           <Route path="profile" element={<ProfilePage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

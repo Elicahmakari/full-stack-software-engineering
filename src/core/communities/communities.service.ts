@@ -6,6 +6,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Model, Types } from 'mongoose';
 
 import {
@@ -30,6 +31,8 @@ export class CommunitiesService {
 
     @InjectModel(Membership.name)
     private readonly membershipModel: Model<MembershipDocument>,
+
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   async create(dto: CreateCommunityDto, userId: string) {
@@ -156,11 +159,34 @@ export class CommunitiesService {
     }
 
     try {
-      return await this.membershipModel.create({
+      const membership = await this.membershipModel.create({
         userId: new Types.ObjectId(dto.userId),
         communityId: community._id,
         role: 'member',
       });
+
+      // Find the community administrator.
+      const adminMembership = await this.membershipModel
+        .findOne({
+          communityId: community._id,
+          role: 'admin',
+        })
+        .exec();
+
+      // Notify the administrator when a new member joins.
+      if (
+        adminMembership &&
+        adminMembership.userId.toString() !== dto.userId
+      ) {
+        this.eventEmitter.emit('membership.joined', {
+          adminUserId: adminMembership.userId.toString(),
+          memberUserId: dto.userId,
+          communityId: community._id.toString(),
+          communityName: community.name,
+        });
+      }
+
+      return membership;
     } catch (error) {
       if (error?.code === 11000) {
         throw new ConflictException('User is already a member');

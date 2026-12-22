@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import type { Community } from "../components/CommunityCard";
 import JoinButton from "../components/JoinButton";
+import { apiFetch } from "../api";
 
 function CommunityPage() {
   const { id } = useParams<{ id: string }>();
@@ -19,7 +20,7 @@ function CommunityPage() {
       setError("");
 
       try {
-        const response = await fetch(`/api/communities/${id}`, {
+        const response = await apiFetch(`/api/communities/${id}`, {
           signal: controller.signal,
         });
 
@@ -31,7 +32,7 @@ function CommunityPage() {
           throw new Error("Unable to load community details.");
         }
 
-        const data = await response.json();
+        const data: Community = await response.json();
         setCommunity(data);
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") {

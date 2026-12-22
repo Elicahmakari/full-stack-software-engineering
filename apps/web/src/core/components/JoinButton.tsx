@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { Link } from "react-router-dom";
+import { apiFetch } from "../api";
 
 interface JoinButtonProps {
   communityId: string;
@@ -27,13 +28,12 @@ export default function JoinButton({
     setError("");
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `/api/communities/${communityId}/members`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${accessToken}`,
           },
           body: JSON.stringify({
             userId: user.id,
@@ -54,7 +54,9 @@ export default function JoinButton({
       setMessage("You have successfully joined this community!");
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not join community",
+        err instanceof Error
+          ? err.message
+          : "Could not join community",
       );
     } finally {
       setLoading(false);
@@ -72,7 +74,11 @@ export default function JoinButton({
 
   return (
     <div className="join-community">
-      <button type="button" onClick={handleJoin} disabled={loading}>
+      <button
+        type="button"
+        onClick={handleJoin}
+        disabled={loading}
+      >
         {loading ? "Joining..." : "Join Community"}
       </button>
 

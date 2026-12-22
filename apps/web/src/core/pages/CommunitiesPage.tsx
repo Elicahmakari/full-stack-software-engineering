@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import CommunityCard from "../components/CommunityCard";
 import type { Community } from "../components/CommunityCard";
 import useDebounce from "../hooks/useDebounce";
+import { apiFetch } from "../api";
 
 function CommunitiesPage() {
   const [communities, setCommunities] = useState<Community[]>([]);
@@ -24,7 +25,7 @@ function CommunitiesPage() {
           ? `/api/communities?search=${encodeURIComponent(query)}`
           : "/api/communities";
 
-        const response = await fetch(url, {
+        const response = await apiFetch(url, {
           signal: controller.signal,
         });
 
@@ -55,7 +56,10 @@ function CommunitiesPage() {
       <h1>Discover Communities</h1>
       <p>Find and connect with communities that interest you.</p>
 
-      <form className="search-form" onSubmit={(event) => event.preventDefault()}>
+      <form
+        className="search-form"
+        onSubmit={(event) => event.preventDefault()}
+      >
         <input
           type="text"
           placeholder="Search communities..."
@@ -63,6 +67,7 @@ function CommunitiesPage() {
           onChange={(event) => setSearchInput(event.target.value)}
           aria-label="Search communities"
         />
+
         <button type="submit">Search</button>
       </form>
 

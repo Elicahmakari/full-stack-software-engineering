@@ -1,6 +1,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "../auth/AuthContext";
+import { apiFetch } from "../api";
 
 export default function ProfilePage() {
   const { user, accessToken, refreshMe } = useAuth();
@@ -37,11 +38,10 @@ export default function ProfilePage() {
     setSaving(true);
 
     try {
-      const response = await fetch("/api/users/me", {
+      const response = await apiFetch("/api/users/me", {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${accessToken}`,
         },
         body: JSON.stringify({
           name,
@@ -69,7 +69,9 @@ export default function ProfilePage() {
       setMessage("Your profile was updated successfully.");
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not update profile",
+        err instanceof Error
+          ? err.message
+          : "Could not update profile",
       );
     } finally {
       setSaving(false);
@@ -125,7 +127,9 @@ export default function ProfilePage() {
             onChange={(event) => setAvatarUrl(event.target.value)}
           />
 
-          <label htmlFor="profile-skills">Skills (separated by commas)</label>
+          <label htmlFor="profile-skills">
+            Skills (separated by commas)
+          </label>
           <input
             id="profile-skills"
             value={skills}
