@@ -1,11 +1,15 @@
 
 export interface NotificationDto {
   _id: string;
+  userId: string;
   type: string;
+  title: string;
   message: string;
-  link?: string;
-  read: boolean;
+  isRead: boolean;
+  readAt?: string | null;
+  data: Record<string, unknown>;
   createdAt: string;
+  updatedAt: string;
 }
 
 export interface EventDto {
@@ -18,6 +22,7 @@ export interface EventDto {
   endsAt: string;
   capacity: number;
   rsvpCount: number;
+  attendees: string[];
   createdBy: string;
   cancelled: boolean;
   createdAt: string;

@@ -6,12 +6,25 @@ export interface PlatformModule {
   enabled: boolean;
 }
 
+const enabledModuleIds = new Set(
+  (import.meta.env.VITE_ENABLED_MODULES || "")
+    .split(",")
+    .map((moduleId: string) => moduleId.trim())
+    .filter(Boolean),
+);
+
 export const platformModules: PlatformModule[] = [
   {
     id: "communities",
     name: "Communities",
     path: "/communities",
     enabled: true,
+  },
+  {
+    id: "events",
+    name: "Events",
+    path: "/events",
+    enabled: enabledModuleIds.has("events"),
   },
 ];
 

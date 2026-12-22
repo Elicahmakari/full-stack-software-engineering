@@ -1,5 +1,6 @@
 
 import { Navigate, Route, Routes } from "react-router-dom";
+
 import AppShell from "./core/layout/AppShell";
 import CommunitiesPage from "./core/pages/CommunitiesPage";
 import CommunityPage from "./core/pages/CommunityPage";
@@ -10,7 +11,15 @@ import ProfilePage from "./core/pages/ProfilePage";
 import NotificationsPage from "./core/pages/NotificationsPage";
 import RequireAuth from "./core/auth/RequireAuth";
 
+import { enabledModules } from "./core/modules";
+import EventsPage from "./modules/events/EventsPage";
+import EventDetailPage from "./modules/events/EventDetailPage";
+
 function App() {
+  const eventsEnabled = enabledModules.some(
+    (module) => module.id === "events",
+  );
+
   return (
     <Routes>
       <Route path="/" element={<AppShell />}>
@@ -25,6 +34,13 @@ function App() {
         <Route element={<RequireAuth />}>
           <Route path="profile" element={<ProfilePage />} />
           <Route path="notifications" element={<NotificationsPage />} />
+
+          {eventsEnabled && (
+            <>
+              <Route path="events" element={<EventsPage />} />
+              <Route path="events/:id" element={<EventDetailPage />} />
+            </>
+          )}
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

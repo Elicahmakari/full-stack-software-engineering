@@ -26,6 +26,11 @@ async function refreshAccessToken(): Promise<string | null> {
 
       const data = await response.json();
 
+      if (!data.accessToken) {
+        accessToken = null;
+        return null;
+      }
+
       accessToken = data.accessToken;
 
       return accessToken;
@@ -49,6 +54,8 @@ export async function apiFetch(
 
     if (token) {
       headers.set("Authorization", `Bearer ${token}`);
+    } else {
+      headers.delete("Authorization");
     }
 
     return fetch(url, {
@@ -60,17 +67,57 @@ export async function apiFetch(
 
   let response = await makeRequest(accessToken);
 
+  // Return immediately unless the access token has expired.
   if (response.status !== 401) {
     return response;
   }
 
+  // All simultaneous failed requests share one refresh operation.
   const newToken = await refreshAccessToken();
 
   if (!newToken) {
     return response;
   }
 
+  // Retry the original request only once.
   response = await makeRequest(newToken);
 
   return response;
+}
+
+/**
+ * Extracts a readable error from an API response.
+ * The response remains available for other consumers.
+ */
+export async function getApiErrorMessage(
+  response: Response,
+  fallback = "Something went wrong. Please try again.",
+): Promise<string> {
+  try {
+    const data = await response.clone().json();
+
+    if (Array.isArray(data?.message)) {
+      return data.message.join(", ");
+    }
+
+    if (typeof data?.message === "string") {
+      return data.message;
+    }
+
+    if (typeof data?.error === "string") {
+      return data.error;
+    }
+  } catch {
+    try {
+      const message = await response.clone().text();
+
+      if (message.trim()) {
+        return message.trim();
+      }
+    } catch {
+      // Use the fallback below.
+    }
+  }
+
+  return fallback;
 }

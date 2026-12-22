@@ -1,18 +1,10 @@
 
 import { useEffect, useState } from "react";
+import type { NotificationDto } from "@platform/shared";
 import { apiFetch } from "../api";
 
-interface Notification {
-  _id: string;
-  type: string;
-  title: string;
-  message: string;
-  isRead: boolean;
-  createdAt: string;
-}
-
 function NotificationsPage() {
-  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [notifications, setNotifications] = useState<NotificationDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -24,7 +16,7 @@ function NotificationsPage() {
         throw new Error("Could not load notifications");
       }
 
-      const data = await response.json();
+      const data: NotificationDto[] = await response.json();
       setNotifications(data);
     } catch (err) {
       setError(
