@@ -38,3 +38,69 @@ export interface CreateEventDto {
   endsAt: string;
   capacity: number;
 }
+
+export interface StoreDto {
+  _id: string;
+  owner: string;
+  community: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProductDto {
+  _id: string;
+  store: string | {
+    _id: string;
+    name?: string;
+  };
+  title: string;
+  description: string;
+  priceCents: number;
+  stock: number;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface OrderItemDto {
+  product: string;
+  title: string;
+  unitPriceCents: number;
+  quantity: number;
+}
+
+export interface OrderDto {
+  _id: string;
+  buyer: string;
+  store: string;
+  items: OrderItemDto[];
+  totalCents: number;
+  currency: string;
+  reference: string;
+  status: "pending_payment" | "paid" | "fulfilled" | "cancelled";
+  paidAt?: string | null;
+  fulfilledAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateStoreDto {
+  community: string;
+  name: string;
+}
+
+export interface CreateProductDto {
+  title: string;
+  description: string;
+  priceCents: number;
+  stock: number;
+}
+
+export interface CreateOrderDto {
+  storeId: string;
+  items: {
+    productId: string;
+    quantity: number;
+  }[];
+}

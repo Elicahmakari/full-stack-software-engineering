@@ -1,4 +1,3 @@
-
 export interface PlatformModule {
   id: string;
   name: string;
@@ -25,6 +24,12 @@ export const platformModules: PlatformModule[] = [
     name: "Events",
     path: "/events",
     enabled: enabledModuleIds.has("events"),
+  },
+  {
+    id: "marketplace",
+    name: "Marketplace",
+    path: "/marketplace",
+    enabled: enabledModuleIds.has("marketplace"),
   },
 ];
 

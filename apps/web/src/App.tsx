@@ -1,4 +1,3 @@
-
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import AppShell from "./core/layout/AppShell";
@@ -12,12 +11,18 @@ import NotificationsPage from "./core/pages/NotificationsPage";
 import RequireAuth from "./core/auth/RequireAuth";
 
 import { enabledModules } from "./core/modules";
+
 import EventsPage from "./modules/events/EventsPage";
 import EventDetailPage from "./modules/events/EventDetailPage";
+import MarketplacePage from "./modules/marketplace/MarketplacePage";
 
 function App() {
   const eventsEnabled = enabledModules.some(
     (module) => module.id === "events",
+  );
+
+  const marketplaceEnabled = enabledModules.some(
+    (module) => module.id === "marketplace",
   );
 
   return (
@@ -40,6 +45,13 @@ function App() {
               <Route path="events" element={<EventsPage />} />
               <Route path="events/:id" element={<EventDetailPage />} />
             </>
+          )}
+
+          {marketplaceEnabled && (
+            <Route
+              path="marketplace"
+              element={<MarketplacePage />}
+            />
           )}
         </Route>
 

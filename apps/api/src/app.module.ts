@@ -14,8 +14,11 @@ import { UsersModule } from './core/users/users.module';
 import { AuthModule } from './core/auth/auth.module';
 import { NotificationsModule } from './core/notifications/notifications.module';
 import { AuditModule } from './core/audit/audit.module';
+
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
+
 import { EventsModule } from './modules/events/events.module';
+import { MarketplaceModule } from './modules/marketplace/marketplace.module';
 
 @Module({
   imports: [
@@ -46,6 +49,15 @@ import { EventsModule } from './modules/events/events.module';
           .split(',')
           .map((moduleId) => moduleId.trim())
           .includes('events'),
+    ),
+
+    ConditionalModule.registerWhen(
+      MarketplaceModule,
+      (env: NodeJS.ProcessEnv) =>
+        (env.ENABLED_MODULES || '')
+          .split(',')
+          .map((moduleId) => moduleId.trim())
+          .includes('marketplace'),
     ),
   ],
 
